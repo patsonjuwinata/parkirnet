@@ -1,0 +1,102 @@
+@model List<ParkirApp.Models.Parkir>
+@{
+    ViewData["Title"] = "Lihat Semua";
+    var count = 0;
+}
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var simpleSort = false;
+            if (simpleSort) {
+                $('#dataParkir').tablesorter();
+            } else {
+                $('#dataParkir').DataTable({
+                    "order": [[0, "asc"]]
+                });
+            }
+        });
+
+        window.setTimeout('repaintTableAfterSort()', 1000);
+        function repaintTableAfterSort() {
+            var colMax = 3;
+            var colCount = 0;
+            var css = 'bgDetail2';
+            var lastRow = '';
+            var rows = document.getElementsByTagName('td');
+            if (rows != null) {
+                if (rows.length > 0) {
+                    for (var i = 0; i < rows.length; i++) {
+                        if (rows[i].id !== null) {
+                            if (rows[i].id.indexOf('row_') != -1) {
+                                if (lastRow == '') {
+                                    lastRow = rows[i].id;
+                                }
+                                if (lastRow != rows[i].id) {
+                                    if (colCount >= colMax) {
+                                        colCount = 1;
+                                        lastRow = rows[i].id;
+                                        css = (css == 'bgDetail1') ? 'bgDetail2' : 'bgDetail1';
+                                        rows[i].className = css;
+                                    }
+                                } else {
+                                    rows[i].className = css;
+                                    colCount++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            window.setTimeout('repaintTableAfterSort()', 1000);
+        }
+    </script>
+
+    <style>
+        .bodyText { font-family: Arial; font-size: 15px; color: steelblue; }
+        .bgColor { background-color: #eeeeee; border: 1px solid #cccccc; color: green; font-weight: bold; }
+        .bgHeader { background-color: steelblue; border: 1px solid black; width: 150px; color: white; }
+        .bgDetail1 { background-color: #cccccc; border: 1px solid black; width: 150px; color: navy; font-size: 12px; }
+        .bgDetail2 { background-color: #eeeeee; border: 1px solid black; width: 150px; color: navy; font-size: 12px; }
+        .tableBorder { border: 1px solid white; padding: 10px; }
+    </style>
+}
+
+    <h2>@ViewData["Title"]</h2>
+
+    <table align="left">
+        <tr>
+            <td><a asp-controller="ProsesParkir" asp-action="FormParkir">Tambah Baru</a></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+        </tr>
+        <tr>
+            <td>
+                <table id="dataParkir" align="left" class="tableBorder">
+                    <thead>
+                        <tr>
+                            <th class="bgHeader">No. Plat Kendaraan</th>
+                            <th class="bgHeader">Lokasi Parkir</th>
+                            <th class="bgHeader">X</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var parkir in Model)
+                        {
+                            count++;
+                            var cssClass = (count % 2 == 0) ? "bgDetail1" : "bgDetail2";
+                            <tr>
+                                <td id="row_@count" class="@cssClass">@parkir.NoPlatKendaraan</td>
+                                <td id="row_@count" class="@cssClass">@parkir.LokasiParkir</td>
+                                <td id="row_@count" class="@cssClass" align="center">
+                                    <a asp-controller="ProsesParkir" asp-action="Hapus" asp-route-noplat="@parkir.NoPlatKendaraan">Hapus</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>

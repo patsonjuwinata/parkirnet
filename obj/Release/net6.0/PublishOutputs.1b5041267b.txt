@@ -1,0 +1,7 @@
+C:\GIT\Parkir\publish\Parkir.exe
+C:\GIT\Parkir\publish\appsettings.Development.json
+C:\GIT\Parkir\publish\appsettings.json
+C:\GIT\Parkir\publish\Parkir.dll
+C:\GIT\Parkir\publish\Parkir.deps.json
+C:\GIT\Parkir\publish\Parkir.runtimeconfig.json
+C:\GIT\Parkir\publish\Parkir.pdb

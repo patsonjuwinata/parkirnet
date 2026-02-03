@@ -1,0 +1,131 @@
+@model ParkirApp.Models.Parkir
+@{
+    ViewData["Title"] = "Form Parkir";
+    var kapasitasParkir = ViewData["kapasitasParkir"] as List<int> ?? new List<int> { 0, 0, 0 };
+    var semuaNoPlat = ViewData["dataParkir"] as string ?? "";
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#formParkir').validate({
+                rules: {
+                    NoPlatKendaraan: {
+                        required: true,
+                        minlength: 5,
+                        maxlength: 10
+                    }
+                }
+            });
+
+            $("#semuaNoPlat, #noPlatSudahAda, #kapasitasParkirPenuh").hide();
+            cekKapasitasParkir();
+
+        });
+	</script>
+
+     <script>
+        var sudahAda = false;
+
+        function cekNoPlatKendaraan(obj) {
+            sudahAda = false;
+            var semua = '@semuaNoPlat'.split('|');
+            for (var i = 0; i < semua.length; i++) {
+                if (obj.value.trim().toUpperCase() === semua[i].trim().toUpperCase()) {
+                    sudahAda = true;
+                    break;
+                }
+            }
+            if (sudahAda) {
+                $("#noPlatSudahAda").html('Maaf, No. Plat "' + obj.value.trim().toUpperCase() + '" sudah ada!');
+                $("#noPlatSudahAda").show();
+                $("#tambahBaru").prop("disabled", true);
+                obj.focus();
+            } else {
+				$("#noPlatSudahAda").hide();
+				cekKapasitasParkir();
+	        }
+        }
+
+        function cekKapasitasParkir() {
+            var kapasitasGedungA = parseInt('@kapasitasParkir[0]');
+            var kapasitasGedungB = parseInt('@kapasitasParkir[1]');
+            var kapasitasGedungC = parseInt('@kapasitasParkir[2]');
+
+            $("#kapasitasParkirPenuh").hide();
+
+            if (kapasitasGedungA === 0 && kapasitasGedungB === 0 && kapasitasGedungC === 0) {
+                $("#kapasitasParkirPenuh").html('<p>Maaf, parkir di semua gedung sudah penuh!</p>').show();
+                return;
+            }
+
+            if ($("#lokasiParkirA").is(":checked") && kapasitasGedungA === 0) {
+                $("#kapasitasParkirPenuh").html('<p>Maaf, parkir di <b>Gedung A</b> sudah penuh!</p>').show();
+                return;
+            }
+            if ($("#lokasiParkirB").is(":checked") && kapasitasGedungB === 0) {
+                $("#kapasitasParkirPenuh").html('<p>Maaf, parkir di <b>Gedung B</b> sudah penuh!</p>').show();
+                return;
+            }
+            if ($("#lokasiParkirC").is(":checked") && kapasitasGedungC === 0) {
+                $("#kapasitasParkirPenuh").html('<p>Maaf, parkir di <b>Gedung C</b> sudah penuh!</p>').show();
+                return;
+            }
+
+            if (!sudahAda) {
+                $("#tambahBaru").prop("disabled", false);
+            }
+        }
+    </script>
+
+    <style>
+        .bodyText { font-family: Arial; font-size: 15px; color: steelblue; }
+        .bgColor  { background-color: #eeeeee; border: 1px solid #cccccc; color: green; font-weight: bold; }
+    </style>
+}
+
+    <h2>@ViewData["Title"]</h2>
+
+    <div id="semuaNoPlat" title="Semua No. Plat Kendaraan">
+        <p></p>
+    </div>
+    <div id="noPlatSudahAda" title="No. Plat Kendaraan">
+        <p>Maaf, No. Plat ini sudah ada!</p>
+    </div>
+    <div id="kapasitasParkirPenuh" title="Kapasitas Parkir">
+        <p>Maaf, parkir di gedung ini sudah penuh!</p>
+    </div>
+
+    <form id="formParkir" action="/prosesParkir" method="post">
+        <table align="left">
+            <tr>
+                <td><label asp-for="NoPlatKendaraan">No. Plat Kendaraan</label></td>
+                <td align="center">:&nbsp;</td>
+                <td>
+                    <input asp-for="NoPlatKendaraan" id="noPlatKendaraan" name="NoPlatKendaraan"
+                           class="bgColor"
+                           onkeyup="this.value = this.value.toUpperCase();"
+                           onchange="this.value = this.value.toUpperCase();cekNoPlatKendaraan(this);" />
+                </td>
+            </tr>
+            <tr>
+                <td><label asp-for="LokasiParkir">Lokasi Parkir</label></td>
+                <td align="center">:&nbsp;</td>
+                <td>
+                    <input type="radio" asp-for="LokasiParkir" id="lokasiParkirA" name="LokasiParkir" value="Gedung A"
+                           checked onchange="cekKapasitasParkir();" onclick="cekKapasitasParkir();" />Gedung A (@kapasitasParkir[0])
+                    <input type="radio" asp-for="LokasiParkir" id="lokasiParkirB" name="LokasiParkir" value="Gedung B"
+                           onchange="cekKapasitasParkir();" onclick="cekKapasitasParkir();" />Gedung B (@kapasitasParkir[1])
+                    <input type="radio" asp-for="LokasiParkir" id="lokasiParkirC" name="LokasiParkir" value="Gedung C"
+                           onchange="cekKapasitasParkir();" onclick="cekKapasitasParkir();" />Gedung C (@kapasitasParkir[2])
+                </td>
+            </tr>
+            <tr><td colspan="3">&nbsp;</td></tr>
+            <tr>
+                <td colspan="3">
+                    <button type="submit" id="tambahBaru" name="tambahBaru">Tambah Baru</button>&nbsp;&nbsp;
+                    <a asp-controller="ProsesParkir" asp-action="LihatSemua">Lihat Semua</a>
+                </td>
+            </tr>
+        </table>
+    </form>

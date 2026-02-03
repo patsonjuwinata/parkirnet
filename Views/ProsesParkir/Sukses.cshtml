@@ -1,0 +1,129 @@
+@model ParkirApp.Models.Parkir
+@{
+    ViewData["Title"] = "Parkir Sukses!";
+    var dataParkirList = ViewData["dataParkir"] as List<ParkirApp.Models.Parkir> ?? new List<ParkirApp.Models.Parkir>();
+}
+
+@section Scripts {
+
+    <script>
+        $(function () {
+            $("#dialog").dialog();
+        });
+
+        $(document).ready(function () {
+            $('#dataParkir').DataTable({
+                "order": [[0, "asc"]]
+            });
+        });
+
+        window.setTimeout(repaintTableAfterSort, 1000);
+        function repaintTableAfterSort() {
+            var colMax = 2;
+            var colCount = 0;
+            var css = 'bgDetail2';
+            var lastRow = '';
+            var rows = document.getElementsByTagName('td');
+            if (rows != null && rows.length > 0) {
+                for (var i = 0; i < rows.length; i++) {
+                    if (rows[i].id && rows[i].id.indexOf('row_') != -1) {
+                        if (lastRow == '') lastRow = rows[i].id;
+                        if (lastRow != rows[i].id) {
+                            if (colCount >= colMax) {
+                                colCount = 1;
+                                lastRow = rows[i].id;
+                                css = css == 'bgDetail1' ? 'bgDetail2' : 'bgDetail1';
+                                rows[i].className = css;
+                            }
+                        } else {
+                            rows[i].className = css;
+                            colCount++;
+                        }
+                    }
+                }
+            }
+            window.setTimeout(repaintTableAfterSort, 1000);
+        }
+    </script>
+
+    <style>
+        .bodyText { font-family: Arial; font-size: 15px; color: steelblue; }
+        .bgColor { background-color: #eeeeee; border: 1px solid #cccccc; color: green; font-weight: bold; }
+        .bgHeader { background-color: steelblue; border: 1px solid black; width: 150px; color: white; }
+        .bgDetail1 { background-color: #cccccc; border: 1px solid black; width: 150px; color: navy; font-size: 12px; }
+        .bgDetail2 { background-color: #eeeeee; border: 1px solid black; width: 150px; color: navy; font-size: 12px; }
+        .tableBorder { border: 1px solid white; padding: 10px; }
+    </style>
+	
+}	
+
+
+    <h2>@ViewData["Title"]</h2>
+
+    <!--
+    <div id="dialog" title="Parkir Sukses!">
+        <p>Selamat, <b>@Model.NoPlatKendaraan</b> telah mendapat lokasi parkir di <b>@Model.LokasiParkir</b>!</p>
+    </div>
+	--> 	
+
+    <p>Selamat, <b>@Model.NoPlatKendaraan</b> telah mendapat lokasi parkir di <b>@Model.LokasiParkir</b>!</p>
+
+    <form action="/tambah" method="get">
+        <table id="dataParkirBaru" align="left">
+            <tr>
+                <td>No. Plat Kendaraan</td>
+                <td align="center">:&nbsp;</td>
+                <td><input type="text" size="10" value="@Model.NoPlatKendaraan" class="bgColor" readonly /></td>
+            </tr>
+            <tr>
+                <td>Lokasi Parkir</td>
+                <td align="center">:&nbsp;</td>
+                <td>
+                    <input readonly type="radio" name="lokasiParkir" value="Gedung A" @(Model.LokasiParkir=="Gedung A"?"checked":"") /> Gedung A
+                    <input readonly type="radio" name="lokasiParkir" value="Gedung B" @(Model.LokasiParkir=="Gedung B"?"checked":"") /> Gedung B
+                    <input readonly type="radio" name="lokasiParkir" value="Gedung C" @(Model.LokasiParkir=="Gedung C"?"checked":"") /> Gedung C
+                </td>
+            </tr>
+            <tr><td colspan="3">&nbsp;</td></tr>
+            <tr>
+                <td colspan="3">
+                    <input type="submit" name="tambahLagi" id="tambahLagi" value=" Tambah Lagi " />&nbsp;&nbsp;
+                    <a asp-action="LihatSemua" asp-controller="ProsesParkir">Update Parkir</a>
+                </td>
+            </tr>
+            <tr><td colspan="3">&nbsp;</td></tr>
+            <tr>
+                <td colspan="3">
+                    <table id="dataParkir" align="left" class="tableBorder">
+                        <thead>
+                            <tr>
+                                <th class="bgHeader">No. Plat Kendaraan</th>
+                                <th class="bgHeader">Lokasi Parkir</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int count = 0;
+                                foreach (var dp in dataParkirList)
+                                {
+                                    count++;
+                                    var cssClass = count % 2 == 0 ? "bgDetail1" : "bgDetail2";
+                            }
+                            }
+                            @foreach (var dp in dataParkirList)
+                            {
+                                var idx = dataParkirList.IndexOf(dp) + 1;
+                                var cssClass = idx % 2 == 0 ? "bgDetail1" : "bgDetail2";
+                                <tr>
+                                    <td id="row_@idx" class="@cssClass">@dp.NoPlatKendaraan</td>
+                                    <td id="row_@idx" class="@cssClass">@dp.LokasiParkir</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </form>
+
+

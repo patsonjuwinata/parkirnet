@@ -1,0 +1,12 @@
+C:\inetpub\wwwroot\Parkir\Parkir.exe
+C:\inetpub\wwwroot\Parkir\publish\web.config
+C:\inetpub\wwwroot\Parkir\appsettings.Development.json
+C:\inetpub\wwwroot\Parkir\appsettings.json
+C:\inetpub\wwwroot\Parkir\publish\appsettings.Development.json
+C:\inetpub\wwwroot\Parkir\publish\appsettings.json
+C:\inetpub\wwwroot\Parkir\publish\Parkir.deps.json
+C:\inetpub\wwwroot\Parkir\publish\Parkir.runtimeconfig.json
+C:\inetpub\wwwroot\Parkir\Parkir.dll
+C:\inetpub\wwwroot\Parkir\Parkir.deps.json
+C:\inetpub\wwwroot\Parkir\Parkir.runtimeconfig.json
+C:\inetpub\wwwroot\Parkir\Parkir.pdb
